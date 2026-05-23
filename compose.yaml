@@ -1,0 +1,30 @@
+services:
+  rsync-server:
+    build: .
+    image: rsync-ssh:latest
+    container_name: rsync-server
+    restart: unless-stopped
+    ports:
+      - "${SSH_PORT:-2222}:22"
+    environment:
+      SSH_USER: ${SSH_USER:-backup}
+      SSH_PASSWORD: ${SSH_PASSWORD:-change-me}
+    volumes:
+      - ./data:/data
+
+  rsync-client:
+    profiles:
+      - client
+    build: .
+    image: rsync-ssh:latest
+    command: client
+    environment:
+      RSYNC_MODE: ${RSYNC_MODE:-push}
+      REMOTE_HOST: ${REMOTE_HOST:-}
+      REMOTE_PORT: ${REMOTE_PORT:-22}
+      REMOTE_USER: ${REMOTE_USER:-backup}
+      REMOTE_PASSWORD: ${REMOTE_PASSWORD:-}
+      REMOTE_KEY_FILE: /run/remote_ssh_key
+    volumes:
+      - ./data:/data
+      - ${REMOTE_KEY_PATH:-./keys/id_ed25519}:/run/remote_ssh_key:ro

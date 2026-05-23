@@ -1,0 +1,10 @@
+.git
+.gitignore
+*.log
+*.tmp
+id_*
+*.pem
+*.key
+known_hosts
+data
+keys
